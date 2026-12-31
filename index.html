@@ -110,7 +110,7 @@
 
         /* 分頁內容控制 */
         .tab-content { flex: 1; position: relative; display: none; padding: 0; margin: 0; overflow-y: auto; }
-        .tab-content.active { display: block; }
+        .tab-content.active { display: flex; flex-direction: column; }
         .page-container { padding: 20px; color: #334155; }
         .page-inner { max-width: 1200px; margin: 0 auto; }
         .page-inner-narrow { max-width: 1000px; margin: 0 auto; }
@@ -735,6 +735,43 @@
             color: #007aff;
             box-shadow: inset 0 0 0 1px #007aff;
         }
+
+/* 主頁底部版權*/
+.map-copyright {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.8);
+    color: #334155;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    pointer-events: none;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+}
+
+/* 分頁版權 */
+.tab-content.active {
+    display: flex;
+    flex-direction: column;
+}
+.page-container > .page-inner,
+.page-container > .page-inner-narrow {
+    flex: 1;
+    width: 100%;
+}
+
+/*分頁中間版權 */
+.page-copyright {
+    text-align: center;
+    padding: 20px 10px 6px 10px;
+    margin-top: auto;
+    font-size: 12px;
+    color: #64748b;
+}
+
     </style>
 </head>
 <body>
@@ -798,7 +835,7 @@
         </div>
     </div>
 
-    <!-- 1. 航拍地圖分頁 -->
+<!-- 1. 航拍地圖分頁 -->
     <div id="map-page" class="tab-content active">
         <div class="search-container">
             <input type="text" id="search-input" class="search-input" placeholder="(國家/地區)地名...">
@@ -806,6 +843,7 @@
         </div>
         <div id="map"></div>
         <div id="locate-btn" class="locate-btn" onclick="geolocateUser()">我的位置</div>
+        <div class="map-copyright">© 2026 Drone Weather</div>
     </div>
 
     <!-- 2. 各國法例 -->
@@ -824,6 +862,7 @@
 
             <div id="laws-display"></div>
         </div>
+        <footer class="page-copyright">© 2026 Drone Weather. All rights reserved.</footer>
     </div>
 
     <!-- 3. 行程天氣分頁 -->
@@ -875,11 +914,13 @@
                 </div>
             </div>
         </div>
+        <footer class="page-copyright">© 2026 Drone Weather. All rights reserved.</footer>
     </div>
 
     <!-- 4. 資料來源與免責聲明分頁 -->
     <div id="about-page" class="tab-content page-container">
         <div id="about-content-container" class="page-inner-narrow"></div>
+        <footer class="page-copyright">© 2026 Drone Weather. All rights reserved.</footer>
     </div>
 
     <!-- 首次造訪：強制性安裝導覽 -->
@@ -894,6 +935,7 @@
             <button type="button" id="tour-prev-btn" class="tour-prev-btn" onclick="prevTourStep()">上一步</button>
             <button type="button" id="tour-next-btn" class="tour-next-btn" onclick="nextTourStep()" disabled>請先閱讀 (8s)</button>
         </div>
+
     </div>
 
     <script>
