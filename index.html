@@ -773,7 +773,12 @@
 }
 
     </style>
-    
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MTC7C7LJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 </head>
 <body>
 
@@ -838,14 +843,20 @@
 
 <!-- 1. 航拍地圖分頁 -->
     <div id="map-page" class="tab-content active">
-        <div class="search-container">
-            <input type="text" id="search-input" class="search-input" placeholder="(國家/地區)地名...">
-            <button id="map-search-btn" class="search-btn" onclick="searchLocation()">搜尋</button>
-        </div>
-        <div id="map"></div>
-        <div id="locate-btn" class="locate-btn" onclick="geolocateUser()">我的位置</div>
-        <div class="map-copyright">© 2027 Drone Weather</div>
+    <div class="search-container">
+        <input type="text" id="search-input" class="search-input" placeholder="(國家/地區)地名...">
+        <button id="map-search-btn" class="search-btn" onclick="searchLocation()">搜尋</button>
     </div>
+    <div id="map"></div>
+    <!-- 距離測量按鈕 -->
+    <button type="button" id="measure-btn" onclick="toggleMeasureMode()" style="position:absolute; top:68px; right:15px; z-index:1000; background:#fff; border:none; padding:8px 12px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); font-weight:bold; cursor:pointer; color:#1c1c1e;">📏 距離測量</button>
+    <div id="measure-info" style="display:none; position:absolute; bottom:32px; left:50%; transform:translateX(-50%); z-index:1000; background:rgba(28,28,30,0.92); color:#fff; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:bold; align-items:center; gap:10px;">
+        <span id="measure-text">點擊地圖開始測量</span>
+        <button type="button" id="measure-clear-btn" onclick="clearMeasure()" style="background:#ef4444; color:#fff; border:none; border-radius:999px; padding:3px 9px; font-size:11px; cursor:pointer;">清除</button>
+    </div>
+    <div id="locate-btn" class="locate-btn" onclick="geolocateUser()">我的位置</div>
+    <div class="map-copyright">© 2027 Drone Weather</div>
+</div>
 
     <!-- 2. 各國法例 -->
     <div id="laws-page" class="tab-content page-container">
@@ -973,6 +984,17 @@
 
         const I18N = {
             'zh-HK': {
+                measureBtn: '📏 距離測量',
+                measureStart: '點擊地圖開始測量',
+                measureNext: '再點選下一點以計算距離',
+                measureClear: '清除',
+                measureTotal: (val) => `總距離：${val}`,
+                aaTitle: '調整文字大小',
+                aaAria: '文字大小設定',
+                countryHK: '香港 (Hong Kong)',
+                countryJP: '日本 (Japan)',
+                countryTW: '台灣 (Taiwan)',
+                countryUK: '英國 (United Kingdom)',
                 htmlLang: 'zh-HK',
                 pageTitle: 'Drone weather - 航拍天氣及法例',
                 brand: '航拍Drone',
@@ -1244,6 +1266,17 @@
                 ]
             },
             'en': {
+                measureBtn: '📏 Measure Distance',
+                measureStart: 'Click the map to start measuring',
+                measureNext: 'Click another point to calculate distance',
+                measureClear: 'Clear',
+                measureTotal: (val) => `Total distance: ${val}`,
+                aaTitle: 'Adjust font size',
+                aaAria: 'Font size settings',
+                countryHK: 'Hong Kong',
+                countryJP: 'Japan',
+                countryTW: 'Taiwan',
+                countryUK: 'United Kingdom',
                 htmlLang: 'en',
                 pageTitle: 'Drone weather - Drone Weather & Regulations',
                 brand: 'Drone Weather',
@@ -1345,7 +1378,7 @@
                 pickDateFirst: 'Please pick a date above before clicking the map!',
                 mapPickedName: 'Selected Map Point',
                 customCoordName: 'Custom Coordinates',
-                swUpdateConfirm: '✨ A new version of Drone Weather is available. Reload now?',
+                swUpdateConfirm: 'A new version of Drone Weather is available.',
                 tourPrev: 'Back',
                 tourWait: (s) => `Read first (${s}s)`,
                 tourStepBadge: (i, n) => `Step ${i} / ${n}`,
@@ -1515,6 +1548,17 @@
                 ]
             },
             'ja': {
+                measureBtn: '📏 距離測定',
+                measureStart: 'マップをクリックして測定開始',
+                measureNext: '次の地点をクリックして距離を計算',
+                measureClear: 'クリア',
+                measureTotal: (val) => `合計距離：${val}`,
+                aaTitle: '文字サイズを調整',
+                aaAria: '文字サイズ設定',
+                countryHK: '香港 (Hong Kong)',
+                countryJP: '日本 (Japan)',
+                countryTW: '台湾 (Taiwan)',
+                countryUK: 'イギリス (United Kingdom)',
                 htmlLang: 'ja',
                 pageTitle: 'Drone weather - ドローン気象・飛行ルール',
                 brand: 'Drone Weather',
@@ -1616,7 +1660,7 @@
                 pickDateFirst: 'マップをクリックする前に、上で予定日を選択してください！',
                 mapPickedName: 'マップ指定地点',
                 customCoordName: 'カスタム座標',
-                swUpdateConfirm: '✨ Drone Weather の新しいバージョンが利用可能です。今すぐ再読み込みしますか？',
+                swUpdateConfirm: 'Drone Weather の新しいバージョンが利用可能です。',
                 tourPrev: '戻る',
                 tourWait: (s) => `確認してください (${s}s)`,
                 tourStepBadge: (i, n) => `ステップ ${i} / ${n}`,
@@ -1883,6 +1927,50 @@
             const prevBtn = document.getElementById('tour-prev-btn');
             if (prevBtn) prevBtn.textContent = dict.tourPrev;
 
+const measureBtn = document.getElementById('measure-btn');
+if (measureBtn) measureBtn.textContent = dict.measureBtn;
+
+const measureClearBtn = document.getElementById('measure-clear-btn');
+if (measureClearBtn) measureClearBtn.textContent = dict.measureClear;
+
+const measureText = document.getElementById('measure-text');
+if (measureText && typeof measurePoints !== 'undefined') {
+    if (measurePoints.length === 0) {
+        measureText.innerText = dict.measureStart;
+    } else if (measurePoints.length === 1) {
+        measureText.innerText = dict.measureNext;
+    } else {
+        let totalMeters = 0;
+        for (let i = 1; i < measurePoints.length; i++) {
+            totalMeters += measurePoints[i - 1].distanceTo(measurePoints[i]);
+        }
+        const val = totalMeters >= 1000
+            ? `${(totalMeters / 1000).toFixed(2)} km`
+            : `${Math.round(totalMeters)} m`;
+        measureText.innerText = dict.measureTotal(val);
+    }
+}
+
+const aaBtn = document.getElementById('aa-trigger-btn');
+if (aaBtn) aaBtn.title = dict.aaTitle;
+
+const aaPopover = document.getElementById('aa-popover');
+if (aaPopover) aaPopover.setAttribute('aria-label', dict.aaAria);
+
+const countrySelect = document.getElementById('country-select');
+if (countrySelect) {
+    const optMap = {
+        hk: dict.countryHK,
+        jp: dict.countryJP,
+        tw: dict.countryTW,
+        uk: dict.countryUK
+    };
+    Object.entries(optMap).forEach(([val, label]) => {
+        const opt = countrySelect.querySelector(`option[value="${val}"]`);
+        if (opt) opt.textContent = label;
+    });
+}
+
             showDroneLaws();
             initLatestNews();
             renderItineraryTable();
@@ -1920,19 +2008,24 @@
             }
         }
 
-        const map = L.map('map', { zoomControl: false }).setView([22.3193, 114.1694], 11);
+const map = L.map('map', {
+            zoomControl: false,
+            preferCanvas: true
+        }).setView([22.3193, 114.1694], 11);
+
         L.control.zoom({ position: 'bottomright' }).addTo(map);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
 
-        const itineraryMap = L.map('itinerary-map').setView([22.3193, 114.1694], 11);
+const itineraryMap = L.map('itinerary-map', {
+            preferCanvas: true
+        }).setView([22.3193, 114.1694], 11);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '© OpenStreetMap contributors'
         }).addTo(itineraryMap);
-
         let userMarker = null;
 
         // ==========================================
@@ -1968,34 +2061,233 @@
                 });
         }
         loadESUANoFlyZones();
+        // ==========================================
+        // 2B. 載入台灣 CAA 無人機空域圖層 (Canvas 加速)
+        // ==========================================
+        const twAirspaceFeatures = [];
+
+        const TW_LAYERS = [
+            {
+                url: 'all-layers/uav_restricted_airspace.geojson',
+                label: '台灣禁限航區',
+                color: '#dc2626',
+                fillOpacity: 0.35,
+                weight: 1
+            },
+            {
+                url: 'all-layers/commercial_port.geojson',
+                label: '台灣商港區',
+                color: '#ea580c',
+                fillOpacity: 0.32,
+                weight: 1.5
+            },
+            {
+                url: 'all-layers/national_park.geojson',
+                label: '台灣國家公園',
+                color: '#16a34a',
+                fillOpacity: 0.25,
+                weight: 1.5
+            },
+            {
+                url: 'all-layers/temporary_area.geojson',
+                label: '台灣臨時空域',
+                color: '#9333ea',
+                fillOpacity: 0.45,
+                weight: 2
+            }
+        ];
+
+        // 抽出台灣圖層嘅區域名稱（兼容常見 CAA 欄位名）
+        function getTaiwanZoneName(props, fallbackLabel) {
+            if (!props) return fallbackLabel;
+            return (
+                props.AreaName ||
+                props.Name ||
+                props.name ||
+                props.TITLE ||
+                props.TITLE_1 ||
+                props.PORT_NAME ||
+                props.PARK_NAME ||
+                props.DESCRIPT ||
+                fallbackLabel
+            );
+        }
+
+        function loadTaiwanAirspaceLayers() {
+            TW_LAYERS.forEach(cfg => {
+                fetchWithTimeout(cfg.url, {}, 30000)
+                    .then(res => {
+                        if (!res.ok) {
+                            console.error(`❌ 搵唔到台灣檔案: ${cfg.url} (HTTP ${res.status})`);
+                            throw new Error(`${cfg.url} HTTP ${res.status}`);
+                        }
+                        return res.json();
+                    })
+                    .then(geojsonData => {
+                        const features = geojsonData.type === 'FeatureCollection'
+                            ? geojsonData.features
+                            : [geojsonData];
+
+                        console.log(`✅ 成功載入 ${cfg.label}: ${features.length} 筆`);
+
+                        features.forEach(f => {
+                            if (!f || !f.geometry) return;
+                            f.__twLabel = cfg.label;
+                            twAirspaceFeatures.push(f);
+                        });
+
+                        const styleFn = (feature) => {
+                            let zoneColor = cfg.color;
+                            const props = feature.properties || {};
+                            const typeText = JSON.stringify(props);
+                            if (cfg.url.includes('uav_restricted_airspace') && (typeText.includes('黃') || typeText.includes('限制') || typeText.includes('60'))) {
+                                zoneColor = '#f59e0b';
+                            }
+                            return {
+                                color: zoneColor,
+                                weight: cfg.weight,
+                                fillColor: zoneColor,
+                                fillOpacity: cfg.fillOpacity
+                            };
+                        };
+
+                        function buildTaiwanPopupHtml(props, fallbackLabel) {
+            const title = getTaiwanZoneName(props, fallbackLabel);
+            if (!props || typeof props !== 'object') {
+                return `<b>${fallbackLabel}</b><br>${title}`;
+            }
+
+            // 過濾系統欄位及網址欄位
+            const ignoreKeys = new Set([
+                'OBJECTID', 'FID', 'GLOBALID', 'GlobalID',
+                'Shape_Length', 'Shape_Area', 'Shape__Length', 'Shape__Area',
+                'SHAPE_Length', 'SHAPE_Area', 'SHAPE_LEN', 'SHAPE_AREA',
+                'URL', 'url', 'Web', 'web', 'LINK', 'link', 'SourceURL'
+            ]);
+
+            // 常見欄位名稱轉成易讀中文標題
+            const keyLabels = {
+                AreaName: '區域名稱',
+                Name: '名稱',
+                name: '名稱',
+                PORT_NAME: '港區名稱',
+                PARK_NAME: '國家公園',
+                Type: '類型',
+                TYPE: '類型',
+                ZoneType: '空域類別',
+                Height: '限高',
+                LimitHeight: '高度限制',
+                StartDate: '開始日期',
+                EndDate: '結束日期',
+                StartTime: '開始時間',
+                EndTime: '結束時間',
+                Reason: '限制原因',
+                DESCRIPT: '說明',
+                Memo: '備註',
+                Note: '備註',
+                Unit: '管理機關',
+            };
+
+            const rows = [];
+            Object.entries(props).forEach(([key, rawVal]) => {
+                if (ignoreKeys.has(key)) return;
+                if (rawVal === null || rawVal === undefined) return;
+                const valStr = String(rawVal).trim();
+                if (!valStr || valStr === 'null' || valStr === 'None') return;
+
+                // 略過任何包含網址嘅內容
+                if (/^https?:\/\//i.test(valStr)) return;
+
+                const label = keyLabels[key] || key;
+                rows.push(`
+                    <tr style="border-bottom:1px solid #f1f5f9;">
+                        <td style="padding:3px 8px 3px 0; color:#64748b; font-weight:600; white-space:nowrap; vertical-align:top;">${label}</td>
+                        <td style="padding:3px 0; color:#1e293b; word-break:break-word;">${valStr}</td>
+                    </tr>
+                `);
+            });
+
+            if (rows.length === 0) {
+                return `<b>${fallbackLabel}</b><br>${title}`;
+            }
+
+            return `
+                <div style="min-width:220px; max-width:300px; max-height:240px; overflow-y:auto; font-size:12.5px; line-height:1.5;">
+                    <div style="font-weight:800; color:#007aff; font-size:13.5px; margin-bottom:4px; border-bottom:2px solid #007aff; padding-bottom:4px;">
+                        ${fallbackLabel}
+                    </div>
+                    <table style="width:100%; border-collapse:collapse;">
+                        ${rows.join('')}
+                    </table>
+                </div>
+            `;
+        }
+
+                        const onEachFn = (feature, layer) => {
+                            const html = buildTaiwanPopupHtml(feature.properties, cfg.label);
+                            layer.bindPopup(html);
+                        };
+
+                        L.geoJSON(geojsonData, { style: styleFn, onEachFeature: onEachFn }).addTo(map);
+                        L.geoJSON(geojsonData, { style: styleFn, onEachFeature: onEachFn }).addTo(itineraryMap);
+                    })
+                    .catch(err => {
+                        console.error(`❌ 台灣圖層載入失敗 (${cfg.url}):`, err);
+                    });
+            });
+        }
+        loadTaiwanAirspaceLayers();
 
         function checkNoFlyZone(lat, lon) {
-            if (!esuaGeoJsonData || typeof turf === 'undefined') {
+            if (typeof turf === 'undefined') {
                 return { inNoFlyZone: false, zoneName: null };
             }
 
             const pt = turf.point([lon, lat]);
-            const features = esuaGeoJsonData.type === 'FeatureCollection'
-                ? esuaGeoJsonData.features
-                : [esuaGeoJsonData];
 
-            for (let i = 0; i < features.length; i++) {
-                const feature = features[i];
-                if (!feature || !feature.geometry) continue;
+            // 1. 檢查香港 eSUA 禁飛區
+            if (esuaGeoJsonData) {
+                const hkFeatures = esuaGeoJsonData.type === 'FeatureCollection'
+                    ? esuaGeoJsonData.features
+                    : [esuaGeoJsonData];
 
-                const geomType = feature.geometry.type;
-                if (geomType === 'Polygon' || geomType === 'MultiPolygon') {
-                    try {
-                        if (turf.booleanPointInPolygon(pt, feature)) {
-                            const props = feature.properties || {};
-                            const zoneName = props.name || props.Name || props.TITLE || t().nfzBadge;
-                            return { inNoFlyZone: true, zoneName };
+                for (let i = 0; i < hkFeatures.length; i++) {
+                    const feature = hkFeatures[i];
+                    if (!feature || !feature.geometry) continue;
+                    const geomType = feature.geometry.type;
+                    if (geomType === 'Polygon' || geomType === 'MultiPolygon') {
+                        try {
+                            if (turf.booleanPointInPolygon(pt, feature)) {
+                                const props = feature.properties || {};
+                                const zoneName = props.name || props.Name || props.TITLE || t().nfzBadge;
+                                return { inNoFlyZone: true, zoneName };
+                            }
+                        } catch (e) {
+                            console.warn('HK polygon check skipped:', e);
                         }
-                    } catch (e) {
-                        console.warn('Polygon check skipped:', e);
                     }
                 }
             }
+
+            // 2. 檢查台灣 CAA 空域（僅當坐標位於台灣及離島範圍內先掃描，提升效能）
+            const isInTaiwan = (lat >= 21.8 && lat <= 26.5 && lon >= 118.0 && lon <= 122.3);
+            if (isInTaiwan && twAirspaceFeatures.length > 0) {
+                for (let i = 0; i < twAirspaceFeatures.length; i++) {
+                    const feature = twAirspaceFeatures[i];
+                    const geomType = feature.geometry.type;
+                    if (geomType === 'Polygon' || geomType === 'MultiPolygon') {
+                        try {
+                            if (turf.booleanPointInPolygon(pt, feature)) {
+                                const zoneName = getTaiwanZoneName(feature.properties, feature.__twLabel || '台灣禁限航區');
+                                return { inNoFlyZone: true, zoneName };
+                            }
+                        } catch (e) {
+                            console.warn('TW polygon check skipped:', e);
+                        }
+                    }
+                }
+            }
+
             return { inNoFlyZone: false, zoneName: null };
         }
 
@@ -2282,9 +2574,71 @@ function parseHKOWarnings(warningData) {
                 });
         }
 
-        map.on('click', function(e) {
-            fetchAndShowWeather(e.latlng.lat, e.latlng.lng, e.latlng);
-        });
+        let isMeasuring = false;
+let measurePoints = [];
+let measureLine = null;
+let measureMarkers = [];
+
+function toggleMeasureMode() {
+    isMeasuring = !isMeasuring;
+    const btn = document.getElementById('measure-btn');
+    const info = document.getElementById('measure-info');
+
+    if (isMeasuring) {
+        btn.style.background = '#007aff';
+        btn.style.color = '#ffffff';
+        info.style.display = 'flex';
+        map.getContainer().style.cursor = 'crosshair';
+    } else {
+        btn.style.background = '#ffffff';
+        btn.style.color = '#1c1c1e';
+        info.style.display = 'none';
+        map.getContainer().style.cursor = '';
+        clearMeasure();
+    }
+}
+
+function clearMeasure() {
+    measurePoints = [];
+    if (measureLine) { map.removeLayer(measureLine); measureLine = null; }
+    measureMarkers.forEach(m => map.removeLayer(m));
+    measureMarkers = [];
+    document.getElementById('measure-text').innerText = t().measureStart;
+}
+
+function addMeasurePoint(latlng) {
+    measurePoints.push(latlng);
+
+    const dot = L.circleMarker(latlng, {
+        radius: 5, color: '#007aff', fillColor: '#fff', fillOpacity: 1, weight: 2
+    }).addTo(map);
+    measureMarkers.push(dot);
+
+    if (measureLine) map.removeLayer(measureLine);
+    measureLine = L.polyline(measurePoints, {
+        color: '#007aff', weight: 3, dashArray: '6, 6'
+    }).addTo(map);
+
+    let totalMeters = 0;
+    for (let i = 1; i < measurePoints.length; i++) {
+        totalMeters += measurePoints[i - 1].distanceTo(measurePoints[i]);
+    }
+    const val = totalMeters >= 1000
+        ? `${(totalMeters / 1000).toFixed(2)} km`
+        : `${Math.round(totalMeters)} m`;
+    document.getElementById('measure-text').innerText = measurePoints.length < 2
+        ? t().measureNext
+        : t().measureTotal(val);
+}
+
+// 將你原本嘅 map.on('click', ...) 改做：
+map.on('click', function(e) {
+    if (isMeasuring) {
+        addMeasurePoint(e.latlng);
+        return;
+    }
+    fetchAndShowWeather(e.latlng.lat, e.latlng.lng, e.latlng);
+});
 
         function geolocateUser() {
             const dict = t();
@@ -2805,7 +3159,6 @@ function parseHKOWarnings(warningData) {
 
         loadItineraryFromStorage();
 
-        // ==========================================
 // ==========================================
         // 7. Service Worker 註冊
         // ==========================================
