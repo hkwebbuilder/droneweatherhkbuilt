@@ -2805,6 +2805,7 @@ function parseHKOWarnings(warningData) {
         loadItineraryFromStorage();
 
         // ==========================================
+// ==========================================
         // 7. Service Worker 註冊
         // ==========================================
         if ('serviceWorker' in navigator) {
@@ -2815,9 +2816,8 @@ function parseHKOWarnings(warningData) {
                         if (!newWorker) return;
                         newWorker.addEventListener('statechange', () => {
                             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                if (confirm(t().swUpdateConfirm)) {
-                                    window.location.reload();
-                                }
+                                alert(t().swUpdateConfirm);
+                                window.location.reload();
                             }
                         });
                     });
