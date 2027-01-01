@@ -1,0 +1,21 @@
+{
+  "slug": "temporary_area",
+  "title": "臨時空域",
+  "service": "Hosted/Temporary_Area/FeatureServer/19",
+  "query_url": "https://dronegis.caa.gov.tw/server/rest/services/Hosted/Temporary_Area/FeatureServer/19/query",
+  "source_page": "https://dronegis.caa.gov.tw/server/rest/services/Hosted/Temporary_Area/FeatureServer/19",
+  "feature_count": 6,
+  "reported_count": 6,
+  "objectids": [
+    102,
+    103,
+    105,
+    106,
+    107,
+    108
+  ],
+  "features_sha256": "a0a6780227fb275ef117a32b3c4f81aa1fc45e73db18b3e9c9fb05989185f975",
+  "page_size": 1000,
+  "page_count": 1,
+  "fetched_at": "2026-12-29T21:58:05.272850+00:00"
+}
