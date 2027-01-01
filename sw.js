@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drone-app-v13';
+const CACHE_NAME = 'drone-app-v14';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
