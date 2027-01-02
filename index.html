@@ -132,6 +132,86 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
             max-width: 260px;
         }
+        /* 導航級搜尋建議下拉選單 */
+.search-wrapper {
+    position: relative;
+    display: flex;
+    flex: 1;
+}
+.search-suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 100%;
+    min-width: 260px;
+    max-height: 280px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    z-index: 3000;
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+}
+.search-suggestions.show {
+    display: block;
+}
+.suggestion-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.15s;
+}
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+.suggestion-item:hover {
+    background: #f0f7ff;
+}
+.suggestion-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-right: 10px;
+}
+.suggestion-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.suggestion-sub {
+    font-size: 12px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+}
+.suggestion-dist {
+    font-size: 12px;
+    font-weight: 700;
+    color: #007aff;
+    background: #eff6ff;
+    padding: 3px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.suggestion-empty {
+    padding: 12px;
+    font-size: 13px;
+    color: #64748b;
+    text-align: center;
+}
         .search-input {
             border: 1px solid #cbd5e1;
             padding: 8px 10px;
@@ -772,13 +852,79 @@
     color: #64748b;
 }
 
+/* 定位圖案選擇按鈕及彈窗 */
+.marker-style-btn {
+    position: absolute;
+    top: 112px;
+    right: 15px;
+    z-index: 1000;
+    background: #fff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-weight: bold;
+    cursor: pointer;
+    color: #1c1c1e;
+    font-size: 13px;
+}
+.marker-style-btn:hover { background: #f0f0f0; }
+
+.marker-picker {
+    position: absolute;
+    top: 156px;
+    right: 15px;
+    z-index: 1001;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+    padding: 10px;
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+.marker-picker.show { display: grid; }
+
+.marker-option-btn {
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 8px;
+    font-size: 19px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+}
+.marker-option-btn:hover { background: #eff6ff; }
+.marker-option-btn.active {
+    border-color: #007aff;
+    background: #eff6ff;
+    box-shadow: inset 0 0 0 1px #007aff;
+}
+
+.search-container {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 1500;
+    display: flex;
+    background: #ffffff;
+    padding: 6px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    max-width: 300px;
+}
+
+.locate-btn { top: 15px; right: 15px; z-index: 1500; }
+#measure-btn { top: 62px !important; right: 15px !important; z-index: 1500 !important; }
+.marker-style-btn { top: 106px; right: 15px; z-index: 1500; }
+.marker-picker { top: 150px; right: 15px; z-index: 1501; }
     </style>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MTC7C7LJ"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+    
 </head>
 <body>
 
@@ -842,9 +988,12 @@
     </div>
 
 <!-- 1. 航拍地圖分頁 -->
-    <div id="map-page" class="tab-content active">
+<div id="map-page" class="tab-content active">
     <div class="search-container">
-        <input type="text" id="search-input" class="search-input" placeholder="(國家/地區)地名...">
+        <div class="search-wrapper">
+            <input type="text" id="search-input" class="search-input" placeholder="(國家/地區)地名..." autocomplete="off">
+            <ul id="map-suggestions" class="search-suggestions"></ul>
+        </div>
         <button id="map-search-btn" class="search-btn" onclick="searchLocation()">搜尋</button>
     </div>
     <div id="map"></div>
@@ -855,6 +1004,12 @@
         <button type="button" id="measure-clear-btn" onclick="clearMeasure()" style="background:#ef4444; color:#fff; border:none; border-radius:999px; padding:3px 9px; font-size:11px; cursor:pointer;">清除</button>
     </div>
     <div id="locate-btn" class="locate-btn" onclick="geolocateUser()">我的位置</div>
+    <button type="button" id="marker-style-btn" class="marker-style-btn" onclick="toggleMarkerPicker(event)">📍 圖案</button>
+    <div id="marker-picker" class="marker-picker" onclick="event.stopPropagation()">
+        <button type="button" class="marker-option-btn" data-style="dot" title="經典藍點" onclick="setUserMarkerStyle('dot')">🔵</button>
+        <button type="button" class="marker-option-btn" data-style="drone" title="航拍機" onclick="setUserMarkerStyle('drone')">🛸</button>
+        <button type="button" class="marker-option-btn" data-style="arrow" title="導航箭咀" onclick="setUserMarkerStyle('arrow')">🧭</button>
+    </div>
     <div class="map-copyright">© 2027 Drone Weather</div>
 </div>
 
@@ -882,7 +1037,10 @@
         <div class="page-inner">
             <div id="planner-console" class="panel-card planner-console">
                 <div id="iti-heading" style="font-weight: bold; color: #007aff; font-size: 15px; margin-right: 10px;">🗓️ 未來行程規劃：</div>
-                <input type="text" id="iti-search-input" class="iti-input" placeholder="輸入國家/地區+地名（例如：香港 西貢、大澳、尖沙咀）" style="flex: 1; min-width: 200px;">
+                <div class="search-wrapper" style="flex: 1; min-width: 200px;">
+                <input type="text" id="iti-search-input" class="iti-input" placeholder="輸入國家/地區+地名（例如：香港 西貢、大澳、尖沙咀）" style="width: 100%;" autocomplete="off">
+                <ul id="iti-suggestions" class="search-suggestions"></ul>
+                </div>
                 <input type="date" id="iti-date-input" class="iti-input" style="padding: 7px 12px; font-size: 14px;">
                 <button type="button" id="iti-add-btn" class="btn btn-primary" style="display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;" onclick="addItineraryBySearch()">
                     <span id="iti-add-btn-text">🔍 搜尋並加入行程</span>
@@ -984,6 +1142,10 @@
 
         const I18N = {
             'zh-HK': {
+                markerStyleBtn: '圖案',
+                markerDot: '經典藍點',
+                markerDrone: '航拍機',
+                markerArrow: '導航箭咀',
                 measureBtn: '📏 距離測量',
                 measureStart: '點擊地圖開始測量',
                 measureNext: '再點選下一點以計算距離',
@@ -1266,6 +1428,10 @@
                 ]
             },
             'en': {
+                markerStyleBtn: 'Icon',
+                markerDot: 'Blue Dot',
+                markerDrone: 'Drone',
+                markerArrow: 'Compass Arrow',
                 measureBtn: '📏 Measure Distance',
                 measureStart: 'Click the map to start measuring',
                 measureNext: 'Click another point to calculate distance',
@@ -1548,6 +1714,10 @@
                 ]
             },
             'ja': {
+                markerStyleBtn: 'アイコン',
+                markerDot: 'ブルーの点',
+                markerDrone: 'ドローン',
+                markerArrow: 'コンパス矢印',
                 measureBtn: '📏 距離測定',
                 measureStart: 'マップをクリックして測定開始',
                 measureNext: '次の地点をクリックして距離を計算',
@@ -1927,6 +2097,21 @@
             const prevBtn = document.getElementById('tour-prev-btn');
             if (prevBtn) prevBtn.textContent = dict.tourPrev;
 
+            const markerStyleBtn = document.getElementById('marker-style-btn');
+            if (markerStyleBtn) markerStyleBtn.textContent = dict.markerStyleBtn;
+
+const markerTitleMap = {
+    dot: dict.markerDot,
+    drone: dict.markerDrone,
+    arrow: dict.markerArrow,
+};
+document.querySelectorAll('.marker-option-btn').forEach(btn => {
+    const style = btn.getAttribute('data-style');
+    if (markerTitleMap[style]) {
+        btn.title = markerTitleMap[style];
+    }
+});
+
 const measureBtn = document.getElementById('measure-btn');
 if (measureBtn) measureBtn.textContent = dict.measureBtn;
 
@@ -2008,7 +2193,7 @@ if (countrySelect) {
             }
         }
 
-const map = L.map('map', {
+        const map = L.map('map', {
             zoomControl: false,
             preferCanvas: true
         }).setView([22.3193, 114.1694], 11);
@@ -2019,7 +2204,7 @@ const map = L.map('map', {
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
 
-const itineraryMap = L.map('itinerary-map', {
+        const itineraryMap = L.map('itinerary-map', {
             preferCanvas: true
         }).setView([22.3193, 114.1694], 11);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -2061,8 +2246,60 @@ const itineraryMap = L.map('itinerary-map', {
                 });
         }
         loadESUANoFlyZones();
+
         // ==========================================
-        // 2B. 載入台灣 CAA 無人機空域圖層 (Canvas 加速)
+        // 1B. 自動按用戶所在國家/地區設定地圖視野
+        // ==========================================
+        const COUNTRY_DEFAULT_VIEWS = {
+            HK: { center: [22.3193, 114.1694], zoom: 11 },
+            TW: { center: [23.6978, 120.9605], zoom: 7 },
+            JP: { center: [36.2048, 138.2529], zoom: 5 },
+            GB: { center: [54.5, -2.5], zoom: 6 },
+            US: { center: [39.8283, -98.5795], zoom: 4 },
+            CN: { center: [35.8617, 104.1954], zoom: 4 },
+            MO: { center: [22.1987, 113.5439], zoom: 12 },
+            SG: { center: [1.3521, 103.8198], zoom: 11 },
+            AU: { center: [-25.2744, 133.7751], zoom: 4 },
+            CA: { center: [56.1304, -106.3468], zoom: 4 },
+            KR: { center: [35.9078, 127.7669], zoom: 7 }
+        };
+
+        async function centerMapToUserCountry() {
+            const applyView = (lat, lon, zoom) => {
+                map.setView([lat, lon], zoom);
+                // 只有用戶未有任何已儲存行程時，先自動移動行程地圖
+                if (!itineraryData || itineraryData.length === 0) {
+                    itineraryMap.setView([lat, lon], zoom);
+                }
+            };
+
+            try {
+                // IP 
+                const res = await fetchWithTimeout('https://ipwho.is/', {}, 4000);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success !== false) {
+                        const code = (data.country_code || '').toUpperCase();
+                        if (COUNTRY_DEFAULT_VIEWS[code]) {
+                            const v = COUNTRY_DEFAULT_VIEWS[code];
+                            applyView(v.center[0], v.center[1], v.zoom);
+                            return;
+                        }
+                        if (Number.isFinite(data.latitude) && Number.isFinite(data.longitude)) {
+                            applyView(data.latitude, data.longitude, 6);
+                            return;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('IP country detection failed, using fallback:', e);
+            }
+
+            // 後備方案
+            applyView(22.3193, 114.1694, 11);
+        }
+        // ==========================================
+        // 2B. 載入台灣 CAA 無人機空域圖層
         // ==========================================
         const twAirspaceFeatures = [];
 
@@ -2097,7 +2334,7 @@ const itineraryMap = L.map('itinerary-map', {
             }
         ];
 
-        // 抽出台灣圖層嘅區域名稱（兼容常見 CAA 欄位名）
+        // 抽出台灣圖層嘅區域名稱
         function getTaiwanZoneName(props, fallbackLabel) {
             if (!props) return fallbackLabel;
             return (
@@ -2646,6 +2883,7 @@ map.on('click', function(e) {
                 alert(dict.geoNotSupported);
                 return;
             }
+            
             const locateBtn = document.querySelector('.locate-btn');
             locateBtn.innerText = dict.locating;
 
@@ -2653,6 +2891,7 @@ map.on('click', function(e) {
                 (position) => {
                     const lat = position.coords.latitude;
                     const lng = position.coords.longitude;
+                    lastUserCoords = { lat, lon: lng };
 
                     map.flyTo([lat, lng], 16);
 
@@ -2665,7 +2904,7 @@ map.on('click', function(e) {
                             iconSize: [20, 20],
                             iconAnchor: [10, 10]
                         });
-                        userMarker = L.marker([lat, lng], { icon: blueDotIcon }).addTo(map);
+                        userMarker = L.marker([lat, lng], { icon: getUserMarkerIcon(currentMarkerStyle) }).addTo(map);
                     }
                     locateBtn.innerText = t().locateBtn;
                     fetchAndShowWeather(lat, lng, L.latLng(lat, lng));
@@ -3515,6 +3754,9 @@ map.on('click', function(e) {
             currentLang = getInitialLanguage();
             applyLanguageUI();
 
+            // 自動縮放用戶國家
+            centerMapToUserCountry();
+
             let savedScale = 1;
             try {
                 const raw = localStorage.getItem(FONT_SCALE_KEY);
@@ -3536,7 +3778,436 @@ map.on('click', function(e) {
                 }
             }
         });
+
+        const USER_MARKER_STYLE_KEY = 'dw_user_marker_style_v1';
+let currentMarkerStyle = 'dot';
+
+function getUserMarkerIcon(style) {
+    const iconMap = {
+        dot: {
+            html: "<div style='background-color:#007aff; width:14px; height:14px; border-radius:50%; border:3px solid white; box-shadow:0 0 10px rgba(0,0,0,0.4);'></div>",
+            size: [20, 20],
+            anchor: [10, 10]
+        },
+        drone: {
+            html: "<div style='font-size:24px; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.4));'>🛸</div>",
+            size: [26, 26],
+            anchor: [13, 13]
+        },
+        arrow: {
+            html: "<div style='font-size:22px; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.4));'>🧭</div>",
+            size: [24, 24],
+            anchor: [12, 12]
+        }
+    };
+    const cfg = iconMap[style] || iconMap.dot;
+    return L.divIcon({
+        className: 'user-gps-dot',
+        html: cfg.html,
+        iconSize: cfg.size,
+        iconAnchor: cfg.anchor
+    });
+}
+
+function setUserMarkerStyle(style, save = true) {
+    currentMarkerStyle = style;
+    if (save) {
+        try { localStorage.setItem(USER_MARKER_STYLE_KEY, style); } catch (e) {}
+    }
+
+    document.querySelectorAll('.marker-option-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-style') === style);
+    });
+
+    if (userMarker) {
+        userMarker.setIcon(getUserMarkerIcon(style));
+    }
+
+    const picker = document.getElementById('marker-picker');
+    if (picker) picker.classList.remove('show');
+}
+
+function toggleMarkerPicker(e) {
+    e.stopPropagation();
+    const picker = document.getElementById('marker-picker');
+    if (picker) picker.classList.toggle('show');
+}
+
+document.addEventListener('click', () => {
+    const picker = document.getElementById('marker-picker');
+    if (picker) picker.classList.remove('show');
+});
+
+// 初始化讀取上次圖案
+try {
+    const savedMarker = localStorage.getItem(USER_MARKER_STYLE_KEY);
+    if (savedMarker) currentMarkerStyle = savedMarker;
+} catch (e) {}
+setUserMarkerStyle(currentMarkerStyle, false);
+
+// ==========================================
+// 2C. 搜尋、距離計算與自動補全
+// ==========================================
+let lastUserCoords = null; 
+
+// 計算兩點距離
+function calcDistanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+}
+
+function formatDistance(km) {
+    if (km < 1) return `${Math.round(km * 1000)} m`;
+    if (km < 100) return `${km.toFixed(1)} km`;
+    return `${Math.round(km)} km`;
+}
+
+// 取得距離計算基準點
+function getReferencePoint(targetMap) {
+    if (lastUserCoords) return lastUserCoords;
+    const center = (targetMap || map).getCenter();
+    return { lat: center.lat, lon: center.lng };
+}
+
+// 偵測用戶輸入國家名
+function hasCountryKeyword(query) {
+    const q = query.toLowerCase();
+    const keywords = [
+        '香港', 'hong kong', 'hk',
+        '日本', 'japan', 'jp',
+        '台灣', '臺灣', 'taiwan', 'tw',
+        '英國', 'united kingdom', 'uk', 'england', 'london',
+        '美國', 'usa', 'united states', 'us',
+        '中國', 'china', 'cn',
+        '澳門', 'macau', 'macao',
+        '韓國', 'korea', 'kr',
+        '新加坡', 'singapore', 'sg',
+        '澳洲', 'australia', 'au',
+        '加拿大', 'canada', 'ca'
+    ];
+    return keywords.some(k => q.includes(k));
+}
+
+// 1. 轉 Nominatim 支援嘅語言代碼
+function getSearchLangParam() {
+    if (currentLang === 'zh-HK') return 'zh-HK';
+    if (currentLang === 'ja') return 'ja';
+    return 'en';
+}
+
+// 2. 標準化字串
+function normalizeForMatch(str) {
+    return String(str || '')
+        .toLowerCase()
+        .replace(/[\.\-\s_'’·,，。、\/\\()（）]/g, '');
+}
+
+// 3. 計算相關度分數
+function calcRelevanceScore(query, itemName, itemSub) {
+    const qRaw = query.trim().toLowerCase();
+    const qNorm = normalizeForMatch(qRaw);
+    const nameNorm = normalizeForMatch(itemName);
+    const subNorm = normalizeForMatch(itemSub);
+
+    let score = 0;
+    if (!qNorm) return score;
+
+    if (nameNorm === qNorm) {
+        score += 1000;
+    } else if (nameNorm.startsWith(qNorm)) {
+        score += 600;
+    } else if (nameNorm.includes(qNorm)) {
+        score += 350;
+    } else if (subNorm.includes(qNorm)) {
+        score += 120;
+    }
+
+    if (nameNorm.length > 0 && nameNorm.includes(qNorm)) {
+        score += Math.max(0, 60 - Math.abs(nameNorm.length - qNorm.length) * 3);
+    }
+
+    return score;
+}
+
+// 產生無標點縮寫嘅可能寫法（例如 TOP -> T.O.P）
+function expandQueryVariants(query) {
+    const q = query.trim();
+    const variants = [q];
+    // 如果係 2 至 5 個純英文字母（例如 TOP, IFC, K11），加埋帶點號版本試一試
+    if (/^[A-Za-z]{2,5}$/.test(q)) {
+        variants.push(q.toUpperCase().split('').join('.'));
+    }
+    return variants;
+}
+
+// 升級版搜尋：強制本地優先（唔會彈 9000km 外）+ 支援 T.O.P 縮寫變體
+// 快取目前地圖中心嘅國家代碼，避免重複查詢
+let cachedRegion = { key: null, code: null };
+
+// 自動判斷全球任何位置屬於邊個國家（例如 'hk', 'jp', 'tw', 'gb', 'th', 'fr'...）
+async function getAutoRegionCode(lat, lon) {
+    const cacheKey = `${lat.toFixed(1)},${lon.toFixed(1)}`;
+    if (cachedRegion.key === cacheKey) {
+        return cachedRegion.code;
+    }
+
+    try {
+        const res = await fetchWithTimeout(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&lat=${lat}&lon=${lon}`,
+            {},
+            4000
+        );
+        if (res.ok) {
+            const data = await res.json();
+            const code = data.address && data.address.country_code
+                ? data.address.country_code.toLowerCase()
+                : null;
+            cachedRegion = { key: cacheKey, code };
+            return code;
+        }
+    } catch (e) {
+        console.warn('Auto region detect failed:', e);
+    }
+    return null;
+}
+
+// 產生無標點縮寫嘅可能寫法（例如 TOP -> T.O.P）
+function expandQueryVariants(query) {
+    const q = query.trim();
+    const variants = [q];
+    if (/^[A-Za-z]{2,5}$/.test(q)) {
+        variants.push(q.toUpperCase().split('').join('.'));
+    }
+    return variants;
+}
+
+// 將網站語言轉成 Nominatim 支援嘅語言代碼
+function getSearchLangParam() {
+    if (currentLang === 'zh-HK') return 'zh-HK';
+    if (currentLang === 'ja') return 'ja';
+    return 'en';
+}
+
+// 標準化字串：轉小寫、去掉標點符號，令 TOP 可以 match 到 T.O.P
+function normalizeForMatch(str) {
+    return String(str || '')
+        .toLowerCase()
+        .replace(/[\.\-\s_'’·,，。、\/\\()（）]/g, '');
+}
+
+// 計算相關度分數（分數越高排越前）
+function calcRelevanceScore(query, itemName, itemSub) {
+    const qRaw = query.trim().toLowerCase();
+    const qNorm = normalizeForMatch(qRaw);
+    const nameNorm = normalizeForMatch(itemName);
+    const subNorm = normalizeForMatch(itemSub);
+
+    let score = 0;
+    if (!qNorm) return score;
+
+    if (nameNorm === qNorm) score += 1000;
+    else if (nameNorm.startsWith(qNorm)) score += 600;
+    else if (nameNorm.includes(qNorm)) score += 350;
+    else if (subNorm.includes(qNorm)) score += 120;
+
+    if (nameNorm.length > 0 && nameNorm.includes(qNorm)) {
+        score += Math.max(0, 60 - Math.abs(nameNorm.length - qNorm.length) * 3);
+    }
+    return score;
+}
+
+// 全球通用智能搜尋：自動鎖定目前國家 + 縮寫變體 + 關鍵字及距離綜合排序
+async function searchPlaceSuggestions(query, targetMap, limit = 8) {
+    const ref = getReferencePoint(targetMap);
+    const specifyingCountry = hasCountryKeyword(query);
+    const langCode = getSearchLangParam();
+    const variants = expandQueryVariants(query);
+
+    const viewboxDelta = 0.18; // 約 15~20km 範圍優先
+    const left = ref.lon - viewboxDelta;
+    const right = ref.lon + viewboxDelta;
+    const top = ref.lat + viewboxDelta;
+    const bottom = ref.lat - viewboxDelta;
+
+    const regionCode = !specifyingCountry ? await getAutoRegionCode(ref.lat, ref.lon) : null;
+    const allRaw = [];
+
+    for (const q of variants) {
+        try {
+            let url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&limit=${limit * 2}&accept-language=${encodeURIComponent(langCode)}&q=${encodeURIComponent(q)}`;
+            if (!specifyingCountry) {
+                url += `&viewbox=${left},${top},${right},${bottom}&bounded=1`;
+                if (regionCode) {
+                    url += `&countrycodes=${regionCode}`;
+                }
+            }
+
+            const res = await fetchWithTimeout(url, {}, 6000);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (Array.isArray(data)) allRaw.push(...data);
+        } catch (e) {
+            console.warn('Nominatim variant failed:', q, e);
+        }
+    }
+
+    // 如果附近 15~20km 搵唔到，放寬到同一個國家/地區再搵
+    if (allRaw.length === 0 && !specifyingCountry && regionCode) {
+        try {
+            const countryUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&limit=${limit}&accept-language=${encodeURIComponent(langCode)}&countrycodes=${regionCode}&q=${encodeURIComponent(query)}`;
+            const res = await fetchWithTimeout(countryUrl, {}, 6000);
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data)) allRaw.push(...data);
+            }
+        } catch (e) {
+            console.warn('Nominatim country fallback failed:', e);
+        }
+    }
+
+    if (allRaw.length === 0) return [];
+
+    const results = allRaw.map(item => {
+        const lat = parseFloat(item.lat);
+        const lon = parseFloat(item.lon);
+        const addr = item.address || {};
+
+        const name = item.name
+            || (item.namedetails && (item.namedetails[`name:${langCode}`] || item.namedetails['name:zh'] || item.namedetails.name))
+            || (item.display_name ? item.display_name.split(',')[0].trim() : query);
+
+        const subParts = [
+            addr.suburb || addr.neighbourhood || addr.quarter,
+            addr.city_district || addr.district || addr.county,
+            addr.city || addr.town || addr.state,
+            addr.country
+        ].filter(Boolean);
+
+        const uniqueSub = [...new Set(subParts)].filter(s => s !== name).join(' · ');
+        const distKm = calcDistanceKm(ref.lat, ref.lon, lat, lon);
+        const kwScore = calcRelevanceScore(query, name, uniqueSub);
+
+        let distScore = 0;
+        if (!specifyingCountry) {
+            if (distKm <= 3) distScore = 600;
+            else if (distKm <= 10) distScore = 450;
+            else if (distKm <= 25) distScore = 300;
+            else if (distKm > 100) distScore = -500;
+        }
+
+        return {
+            name,
+            sub: uniqueSub || '',
+            lat,
+            lon,
+            distKm,
+            totalScore: kwScore + distScore
+        };
+    });
+
+    results.sort((a, b) => {
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        return a.distKm - b.distKm;
+    });
+
+    const seen = new Set();
+    const deduped = [];
+    for (const r of results) {
+        const key = `${normalizeForMatch(r.name)}_${r.distKm.toFixed(1)}`;
+        if (!seen.has(key)) {
+            seen.add(key);
+            deduped.push(r);
+        }
+        if (deduped.length >= limit) break;
+    }
+
+    return deduped;
+}
+
+// 綁定輸入框嘅自動補全功能
+function setupPlaceAutocomplete(inputId, listId, targetMap, onSelect) {
+    const inputEl = document.getElementById(inputId);
+    const listEl = document.getElementById(listId);
+    if (!inputEl || !listEl) return;
+
+    let debounceTimer = null;
+
+    inputEl.addEventListener('input', () => {
+        const query = inputEl.value.trim();
+        clearTimeout(debounceTimer);
+
+        if (query.length < 1) {
+            listEl.classList.remove('show');
+            listEl.innerHTML = '';
+            return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+            const items = await searchPlaceSuggestions(query, targetMap, 8);
+            if (items.length === 0) {
+                listEl.innerHTML = `<li class="suggestion-empty">${t().searchNotFound}</li>`;
+                listEl.classList.add('show');
+                return;
+            }
+
+            listEl.innerHTML = items.map((item, idx) => `
+                <li class="suggestion-item" data-idx="${idx}">
+                    <div class="suggestion-main">
+                        <span class="suggestion-name"> ${item.name}</span>
+                        ${item.sub ? `<span class="suggestion-sub">${item.sub}</span>` : ''}
+                    </div>
+                    <span class="suggestion-dist">${formatDistance(item.distKm)}</span>
+                </li>
+            `).join('');
+
+            listEl.classList.add('show');
+
+            listEl.querySelectorAll('.suggestion-item').forEach(li => {
+                li.addEventListener('click', () => {
+                    const selected = items[Number(li.getAttribute('data-idx'))];
+                    inputEl.value = selected.name;
+                    listEl.classList.remove('show');
+                    if (typeof onSelect === 'function') onSelect(selected);
+                });
+            });
+        }, 300);
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!inputEl.contains(e.target) && !listEl.contains(e.target)) {
+            listEl.classList.remove('show');
+        }
+    });
+}
+
+// 初始化主地圖同行程規劃
+setupPlaceAutocomplete('search-input', 'map-suggestions', map, (place) => {
+    map.flyTo([place.lat, place.lon], 15);
+    fetchAndShowWeather(place.lat, place.lon, L.latLng(place.lat, place.lon));
+});
+
+setupPlaceAutocomplete('iti-search-input', 'iti-suggestions', itineraryMap, async (place) => {
+    const targetDate = document.getElementById('iti-date-input').value;
+    if (!targetDate) {
+        alert(t().needDate);
+        return;
+    }
+    itineraryMap.setView([place.lat, place.lon], 14);
+    await handleLocationAddWithNFZCheck(place.name, place.lat, place.lon, targetDate, true);
+});
+
     </script>
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MTC7C7LJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 </body>
 </html>
